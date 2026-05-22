@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SVD Image Compression</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: #0c0f16;
+        font-family: 'Poppins', sans-serif;
+        color: #e8ecf2;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 30px;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 32px;
+        font-weight: 600;
+        color: #6aa9ff;
+        margin-bottom: 10px;
+        text-shadow: 0 0 10px rgba(0, 128, 255, 0.4);
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #9aa3b1;
+        margin-bottom: 25px;
+        font-size: 15px;
+    }
+
+    .panel {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        margin-bottom: 25px;
+    }
+
+    input, button {
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+        margin: 6px;
+    }
+
+    input[type="file"], input[type="text"], input[type="number"] {
+        background: #1b1f29;
+        color: #cfd3e1;
+        border: 1px solid #2a313d;
+        width: 200px;
+    }
+
+    button {
+        background: linear-gradient(135deg, #2470ff, #5aa7ff);
+        color: white;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    button:hover {
+        box-shadow: 0 0 12px #5aa7ff;
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #333a45, #49525e);
+        color: #d5d9e0;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 25px;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.04);
+        padding: 18px;
+        border-radius: 16px;
+        backdrop-filter: blur(6px);
+        text-align: center;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+        transition: 0.3s;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0 18px rgba(90, 167, 255, 0.35);
+    }
+
+    img.preview {
+        width: 100%;
+        border-radius: 12px;
+        margin-top: 12px;
+        box-shadow: 0 0 12px rgba(0,0,0,0.6);
+    }
+
+    .stat {
+        margin-top: 8px;
+        font-size: 13px;
+        color: #cbd1dc;
+    }
+
+    .download-btn {
+        margin-top: 10px;
+        background: linear-gradient(135deg, #00c776, #00e68a);
+        padding: 8px 14px;
+        border-radius: 10px;
+        color: white;
+        font-size: 13px;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .download-btn:hover {
+        box-shadow: 0 0 10px #00e68a;
+        transform: translateY(-2px);
+    }
+
+    .section-title {
+        text-align: center;
+        font-size: 22px;
+        margin: 10px 0 18px;
+        color: #6aa9ff;
+        text-shadow: 0 0 10px rgba(0, 128, 255, 0.4);
+    }
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>SVD Image Compression</h1>
+    <p class="subtitle">Auto-k | Multi-k Comparison | PSNR | PNG + JPG Outputs | Dark Aesthetic UI</p>
+
+    <div class="panel">
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="image" required>
+            <input type="text" name="k_list" placeholder="e.g. 20,50,100">
+            <input type="number" name="energy" step="0.01" min="0.5" max="0.999" value="0.97">
+            <button type="submit">Generate</button>
+            <button type="submit" name="auto_k" value="1" class="btn-secondary">Auto</button>
+        </form>
+    </div>
+
+    {% if results %}
+    <div class="panel">
+        <div class="section-title">Original Image</div>
+
+        <div style="text-align:center; margin-bottom:20px;">
+            <img src="{{ original_url }}" style="max-width:350px; border-radius:12px;">
+            <div class="stat">Resolution: {{ resolution }}</div>
+            <div class="stat">Size: <b>{{ original_kb }} KB</b></div>
+        </div>
+
+        <div class="section-title">Compressed Results</div>
+
+        <div class="grid">
+            {% for r in results %}
+            <div class="card">
+                <h3>k = {{ r.k }}</h3>
+                <img src="{{ r.jpg_url }}" class="preview">
+
+                <div class="stat"><b>PNG:</b> {{ r.png_kb }} KB</div>
+                <div class="stat"><b>JPEG:</b> {{ r.jpg_kb }} KB</div>
+                <div class="stat"><b>Theoretical:</b> {{ r.theoretical_kb }} KB</div>
+                <div class="stat"><b>PSNR:</b> {{ r.psnr }} dB</div>
+
+                <a href="{{ r.png_url }}" download><button class="download-btn">⬇ PNG</button></a>
+                <a href="{{ r.jpg_url }}" download><button class="download-btn">⬇ JPG</button></a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>
